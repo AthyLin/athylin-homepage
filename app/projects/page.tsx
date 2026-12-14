@@ -51,10 +51,12 @@ export default function ProjectsPage() {
               </div>
 
               <div className="flex items-center gap-3 border-t border-white/40 pt-3 text-xs dark:border-white/10">
-                <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-                  <Star className="h-3.5 w-3.5" />
-                  {project.stars}
-                </span>
+                {project.stars > 0 ? (
+                  <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                    <Star className="h-3.5 w-3.5" />
+                    {project.stars}
+                  </span>
+                ) : null}
                 <a
                   href={project.repo}
                   target="_blank"

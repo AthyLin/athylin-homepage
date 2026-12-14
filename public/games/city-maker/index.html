@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>方寸之间：城市营造师 · CITY MAKER</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f5f1e8'/%3E%3Crect x='10' y='30' width='14' height='24' rx='2' fill='%23d9c7ab'/%3E%3Crect x='27' y='16' width='14' height='38' rx='2' fill='%23c9713f'/%3E%3Crect x='44' y='24' width='12' height='30' rx='2' fill='%23d9c7ab'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-DS-26Zgr.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ApHqKp36.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="vignette"></div>
+
+      <!-- ================= 游戏 HUD ================= -->
+      <div id="hud" class="hidden">
+        <header id="topbar">
+          <div class="tb-left">
+            <button id="btn-home" class="icon-btn" title="返回主菜单">&#8249;</button>
+            <div class="tb-level">
+              <span id="level-badge" class="badge">第 1 关</span>
+              <h1 id="level-name">点线面的城市语言</h1>
+            </div>
+          </div>
+          <div class="tb-center">
+            <div id="objective-strip"></div>
+          </div>
+          <div class="tb-right">
+            <button id="btn-undo" class="icon-btn" title="撤销 (Ctrl+Z)">&#8630;</button>
+            <button id="btn-redo" class="icon-btn" title="重做 (Ctrl+Shift+Z)">&#8631;</button>
+            <button id="btn-check" class="ghost-btn" title="检查任务完成度">检查任务</button>
+            <button id="btn-tip" class="ghost-btn" title="教学提示">教学提示</button>
+            <button id="btn-save" class="ghost-btn">保存作品</button>
+            <button id="btn-score" class="primary-btn">提交评分</button>
+          </div>
+        </header>
+
+        <nav id="phasebar" class="hidden"></nav>
+
+        <aside id="left-panel">
+          <div class="panel-head">
+            <span>素材库</span>
+            <small id="asset-count"></small>
+          </div>
+          <div id="asset-cats" class="cat-list"></div>
+          <div id="asset-grid" class="asset-grid"></div>
+          <div class="panel-foot">
+            <label class="switch">
+              <input type="checkbox" id="snap-toggle" checked />
+              <span>网格吸附</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="sound-toggle" checked />
+              <span>音效</span>
+            </label>
+          </div>
+        </aside>
+
+        <aside id="right-panel">
+          <div id="right-tabs" class="right-tabs"></div>
+          <section id="inspector" class="panel-card"></section>
+          <section id="objectives" class="panel-card"></section>
+          <section id="analysis" class="panel-card"></section>
+          <section id="metrics" class="panel-card"></section>
+          <section id="project-info" class="panel-card"></section>
+          <section id="knowledge" class="panel-card knowledge"></section>
+        </aside>
+
+        <footer id="toolbar">
+          <div class="tool-group" id="tool-group">
+            <button class="tool active" data-tool="select" title="选择 / 移动 (V)">
+              <span class="tool-ico">&#9650;</span><span>选择</span>
+            </button>
+            <button class="tool" data-tool="road" title="绘制车行道 (L)">
+              <span class="tool-ico">&#9633;</span><span>道路</span>
+            </button>
+            <button class="tool" data-tool="walk" title="绘制步行道 (F)">
+              <span class="tool-ico">&#9634;</span><span>步行道</span>
+            </button>
+            <button class="tool" data-tool="path" title="连续路径：多点绘制 (C)">
+              <span class="tool-ico">&#10148;</span><span>连续路径</span>
+            </button>
+            <button class="tool" data-tool="delete" title="删除 (X)">
+              <span class="tool-ico">&#10005;</span><span>删除</span>
+            </button>
+          </div>
+          <div class="tool-divider"></div>
+          <div class="tool-group hidden" id="project-tools">
+            <button id="btn-walk" class="tool" title="3D 漫游">
+              <span class="tool-ico">&#9654;</span><span>漫游</span>
+            </button>
+            <button id="btn-versions" class="tool" title="方案版本">
+              <span class="tool-ico">&#9776;</span><span>版本</span>
+            </button>
+            <button id="btn-showcase" class="tool" title="作品展厅">
+              <span class="tool-ico">&#9733;</span><span>展厅</span>
+            </button>
+            <button id="btn-report" class="tool" title="成果报告">
+              <span class="tool-ico">&#9998;</span><span>报告</span>
+            </button>
+          </div>
+          <div class="tool-divider"></div>
+          <div class="tool-group">
+            <button id="btn-rotate" class="tool" title="旋转 90° (R)">
+              <span class="tool-ico">&#8635;</span><span>旋转</span>
+            </button>
+            <button id="btn-free" class="tool" title="自由放置（关闭网格吸附）">
+              <span class="tool-ico">&#10021;</span><span>自由放置</span>
+            </button>
+          </div>
+          <div class="tool-divider"></div>
+          <div class="tool-group">
+            <button id="btn-reset-view" class="tool" title="恢复默认视角 (Home)">
+              <span class="tool-ico">&#8962;</span><span>默认视角</span>
+            </button>
+            <button id="btn-projection" class="tool" title="切换正交 / 透视 (P)">
+              <span class="tool-ico">&#9723;</span><span>正交</span>
+            </button>
+            <button id="btn-top" class="tool" title="俯视图 (T)">
+              <span class="tool-ico">&#9635;</span><span>俯视</span>
+            </button>
+            <button id="btn-help" class="tool" title="操作说明 (H)">
+              <span class="tool-ico">?</span><span>帮助</span>
+            </button>
+          </div>
+        </footer>
+
+        <div id="walk-ui" class="hidden">
+          <div class="walk-tip">
+            <b>漫游中</b> WASD / 方向键移动 · 点击画面锁定鼠标转视角 · Esc 退出
+          </div>
+          <div class="walk-acts">
+            <button class="sc-chip" data-light="day">白天</button>
+            <button class="sc-chip" data-light="dusk">黄昏</button>
+            <button class="sc-chip" data-light="night">夜间</button>
+            <button class="sc-btn primary" id="btn-walk-exit">退出漫游</button>
+          </div>
+        </div>
+        <div id="showcase" class="hidden"></div>
+
+        <div id="toast" class="hidden"></div>
+        <div id="coach" class="hidden"></div>
+        <div id="cursor-tip" class="hidden"></div>
+      </div>
+
+      <!-- ================= 主菜单 ================= -->
+      <div id="main-menu">
+        <div class="menu-shade"></div>
+        <div class="menu-card">
+          <div class="logo">
+            <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+              <rect x="6" y="30" width="14" height="26" rx="2" fill="#e8dcc8" />
+              <rect x="24" y="16" width="14" height="40" rx="2" fill="#d9c7ab" />
+              <rect x="42" y="24" width="14" height="32" rx="2" fill="#e8dcc8" />
+              <rect x="27" y="22" width="3" height="3" fill="#c9713f" />
+              <rect x="33" y="30" width="3" height="3" fill="#c9713f" />
+              <rect x="9" y="36" width="3" height="3" fill="#9db8a8" />
+            </svg>
+          </div>
+          <h1 class="title">方寸之间</h1>
+          <p class="subtitle">城市营造师</p>
+          <p class="en-title">CITY&nbsp;MAKER</p>
+          <p class="tagline">从一块方格开始，理解城市空间是如何被组织出来的。</p>
+
+          <nav class="menu-nav">
+            <button class="menu-btn primary" data-menu="levels">学习中心</button>
+            <button class="menu-btn" data-menu="projects">城市更新实战</button>
+            <button class="menu-btn" data-menu="freemode">自由建造</button>
+            <button class="menu-btn" data-menu="classroom">设计课堂</button>
+            <button class="menu-btn" data-menu="works">我的作品</button>
+            <button class="menu-btn" data-menu="settings">游戏设置</button>
+          </nav>
+          <p class="menu-hint">鼠标左键拖动旋转 · 滚轮缩放 · 右键平移</p>
+        </div>
+
+        <!-- 关卡选择 -->
+        <section class="menu-screen" id="screen-levels">
+          <div class="screen-head">
+            <h2>教学关卡</h2>
+            <p>六个关卡循序渐进，从点线面到完整街区。</p>
+            <button class="close-screen">&#10005;</button>
+          </div>
+          <div id="level-list" class="level-list"></div>
+        </section>
+
+        <!-- 城市更新实战 -->
+        <section class="menu-screen" id="screen-projects">
+          <div class="screen-head">
+            <h2>城市更新实战</h2>
+            <p>扮演初级城市设计师：调查现状 → 诊断问题 → 设计方案 → 检查指标 → 展示成果。</p>
+            <button class="close-screen">&#10005;</button>
+          </div>
+          <div id="projects-list" class="level-list"></div>
+          <p class="screen-note">场景为教学用虚构场地，参照常见旧街区的一般特征编排，不对应任何真实城市。</p>
+        </section>
+
+        <!-- 我的作品 -->
+        <section class="menu-screen" id="screen-works">
+          <div class="screen-head">
+            <h2>我的作品</h2>
+            <p>所有作品保存在浏览器本地，刷新不会丢失。</p>
+            <button class="close-screen">&#10005;</button>
+          </div>
+          <div id="works-list" class="works-list"></div>
+        </section>
+
+        <!-- 设计课堂 -->
+        <section class="menu-screen" id="screen-classroom">
+          <div class="screen-head">
+            <h2>设计课堂</h2>
+            <p>六讲空间构成基础，配合关卡食用更佳。</p>
+            <button class="close-screen">&#10005;</button>
+          </div>
+          <div id="classroom-list" class="classroom-list"></div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="menu-screen narrow" id="screen-settings">
+          <div class="screen-head">
+            <h2>游戏设置</h2>
+            <p>画质与操作偏好。</p>
+            <button class="close-screen">&#10005;</button>
+          </div>
+          <div class="settings-body" id="settings-body"></div>
+        </section>
+      </div>
+
+      <!-- ================= 通用弹窗 ================= -->
+      <div id="modal-layer" class="hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal" id="modal">
+          <header class="modal-head">
+            <h2 id="modal-title">标题</h2>
+            <button class="modal-close" id="modal-close">&#10005;</button>
+          </header>
+          <div class="modal-body" id="modal-body"></div>
+          <footer class="modal-foot" id="modal-foot"></footer>
+        </div>
+      </div>
+
+      <div id="boot">
+        <div class="boot-inner">
+          <div class="boot-bar"><i></i></div>
+          <p>正在搭建城市沙盘…</p>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

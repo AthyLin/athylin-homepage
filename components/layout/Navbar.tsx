@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Building2,
   Camera,
   FolderGit2,
   Home,
@@ -30,6 +31,7 @@ const NAV_LINKS = [
   { href: "/photowall", label: "照片墙", icon: Camera },
   { href: "/music", label: "音乐", icon: Music },
   { href: "/projects", label: "项目", icon: FolderGit2 },
+  { href: "/city-maker", label: "城市营造", icon: Building2 },
   { href: "/friends", label: "友链", icon: Users },
   { href: "/messages", label: "留言", icon: Mail },
   { href: "/about", label: "关于", icon: User },

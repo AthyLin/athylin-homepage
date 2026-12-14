@@ -12,6 +12,18 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: "city-maker",
+    name: "方寸之间：城市营造师",
+    description:
+      "浏览器里直接运行的三维城市规划模拟教学游戏。Three.js 实时渲染，32 种建筑与景观素材全部程序化建模，含六关教学关卡、自由建造沙盘与城市更新实战。",
+    tags: ["Three.js", "Vite", "3D 游戏", "城市规划"],
+    url: "/city-maker",
+    repo: "https://github.com/AthyLin/athylin-homepage",
+    stars: 0,
+    status: "维护中",
+    color: "#c9713f",
+  },
+  {
     id: "pr1",
     name: "Athy的小屋",
     description: "你现在看到的这个站点。Next.js + Tailwind 实现的玻璃拟态个人博客，含文章、说说、照片墙与留言板。",
